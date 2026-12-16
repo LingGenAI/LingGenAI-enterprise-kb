@@ -38,6 +38,7 @@ jobs:
         run: |
           cd upstream
           go mod download github.com/mattn/go-sqlite3
+          go mod download github.com/go-sql-driver/mysql@v1.10.0
           GMC=$(go env GOMODCACHE)
           SRC=$(ls -d "$GMC"/github.com/mattn/go-sqlite3@*/ | head -1)
           mkdir -p "$RUNNER_TEMP/sqlite-include"
@@ -84,7 +85,8 @@ jobs:
           if [ "${{ matrix.target }}" = "windows" ]; then
             choco install nsis -y --no-progress
             cd upstream
-            go mod download github.com/mattn/go-sqlite3
+          go mod download github.com/mattn/go-sqlite3
+          go mod download github.com/go-sql-driver/mysql@v1.10.0
             GMC=$(go env GOMODCACHE)
             SRC=$(ls -d "$GMC"/github.com/mattn/go-sqlite3@*/ | head -1)
             mkdir -p "$RUNNER_TEMP/sqlite-include"
@@ -119,6 +121,10 @@ jobs:
           else
             cd cmd/desktop
             wails build -m -platform windows/amd64 -o LingGenAI -nocolour
+            ls -la build/bin/ || true
+            if [ -f build/bin/LingGenAI ] && [ ! -f build/bin/LingGenAI.exe ]; then
+              cp build/bin/LingGenAI build/bin/LingGenAI.exe
+            fi
             {
               echo "wails build exit=$?"
               ls -la build/bin/ || true
