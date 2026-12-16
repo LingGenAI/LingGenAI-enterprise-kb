@@ -46,6 +46,8 @@
 | UP-040 | cmd/desktop/wails.json | 桌面应用品牌配置（name/outputfilename/productName/companyName = LingGenAI） | T-BRAND-01 / T-DESK-03 | 2026-12-15 | 已实施 |
 | UP-041 | upstream/.gitignore | 增加 `!.env.lite.example` 例外（上游 `.*` 规则导致 Lite 配置模板未入库、CI 打包失败） | T-REL-01 | 2026-12-16 | 已实施 |
 | UP-042 | upstream/scripts/package-lite.sh | Lite 发行包与二进制命名 WeKnora-lite → LingGenAI-lite（发布资产品牌统一） | T-REL-01 / REQ-23 | 2026-12-16 | 已实施 |
+| UP-043 | upstream/scripts/check-license-bundle.sh | 读取 licenses/sources/modules.tsv 时去除 CRLF 尾随 `\r`（Windows 检出导致校验误报 Invalid source checksum） | T-REL-03 | 2026-12-16 | 已实施 |
+| UP-044 | cmd/desktop/{main.go,signing_key.go,main_bindings.go,prefs.go,update.go,desktop_env_test.go,prefs_test.go}、desktop/{package-windows.nsi,backup.sh}、scripts/{package-mac-app.sh,package-lite.sh,test-homebrew.sh} | 品牌整改：用户可见文案/数据目录/卸载路径 `WeKnora Lite` → `LingGenAI Lite`；NSIS 用 `/oname` 适配 wails 无扩展名产物；About 页保留上游 MIT 版权致谢 | T-BRAND-01 / REQ-23 | 2026-12-16 | 已实施 |
 
 ## 新增独立文件（不属上游修改，仅登记位置）
 

@@ -22,7 +22,7 @@ UninstPage instfiles
 
 Section "Install"
   SetOutPath "$INSTDIR"
-  File "cmd\desktop\build\bin\${APP_EXE}"
+  File /oname=${APP_EXE} "cmd\desktop\build\bin\LingGenAI"
   File "config\.env.lite.example"
   CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
   CreateShortCut "$SMPROGRAMS\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
@@ -36,7 +36,7 @@ Section "Uninstall"
   MessageBox MB_YESNO "是否同时删除数据目录（文档与索引）？选择否则保留。" IDYES deleteData
   Goto skipData
 deleteData:
-  RMDir /r "$APPDATA\WeKnora Lite"
+  RMDir /r "$APPDATA\LingGenAI Lite"
 skipData:
   Delete "$INSTDIR\*.*"
   RMDir /r "$INSTDIR"

@@ -2,7 +2,7 @@
 # backup.sh — 数据目录备份与恢复（T-DESK-05，REQ-12.5）
 # 用法：desktop/backup.sh backup [destDir] | desktop/backup.sh restore <zip> <destDir>
 set -euo pipefail
-DATA_DIR="${LGK_DATA_DIR:-$HOME/Library/Application Support/WeKnora Lite}"
+DATA_DIR="${LGK_DATA_DIR:-$HOME/Library/Application Support/LingGenAI Lite}"
 CMD="${1:-}"
 case "$CMD" in
   backup)

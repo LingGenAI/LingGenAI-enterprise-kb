@@ -43,7 +43,7 @@ func desktopPrefsDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	dir := filepath.Join(cfg, "WeKnora Lite")
+	dir := filepath.Join(cfg, "LingGenAI Lite")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
@@ -110,7 +110,8 @@ func SaveDesktopHTTPPortPreference(port int) error {
 }
 
 // SaveDesktopHTTPBindPublicPreference persists whether to listen on 0.0.0.0 for LAN/public access.
-func SaveDesktopHTTPBindPublicPreference(v bool) error {	cur := loadDesktopPrefs()
+func SaveDesktopHTTPBindPublicPreference(v bool) error {
+	cur := loadDesktopPrefs()
 	cur.HTTPBindPublic = v
 	return saveDesktopPrefs(cur)
 }
