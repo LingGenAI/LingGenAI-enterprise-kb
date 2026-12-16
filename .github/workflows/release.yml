@@ -21,6 +21,7 @@ jobs:
     name: Lite 单二进制（macOS/Linux/Windows）
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: macos-latest, goos: darwin, goarch: arm64 }
@@ -31,12 +32,19 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: upstream/go.mod
+      - name: Windows 准备 sqlite3 头文件
+        if: matrix.goos == 'windows'
+        shell: bash
+        run: |
+          "$VCPKG_INSTALLATION_ROOT/vcpkg.exe" install sqlite3:x64-windows --quiet 2>&1 | tail -3
+          test -f "$VCPKG_INSTALLATION_ROOT/installed/x64-windows/include/sqlite3.h"
       - name: 构建 Lite
         working-directory: upstream
         shell: bash
         env:
           GOPROXY: https://goproxy.cn,direct
           NODE_OPTIONS: --max-old-space-size=4096
+          CGO_CFLAGS: -IC:/vcpkg/installed/x64-windows/include
         run: |
           make build-lite
           ./scripts/package-lite.sh "${VERSION}"
@@ -69,6 +77,8 @@ jobs:
           go install github.com/wailsapp/wails/v2/cmd/wails@latest
           if [ "${{ matrix.target }}" = "windows" ]; then
             choco install nsis -y --no-progress
+            "$VCPKG_INSTALLATION_ROOT/vcpkg.exe" install sqlite3:x64-windows --quiet 2>&1 | tail -3
+            test -f "$VCPKG_INSTALLATION_ROOT/installed/x64-windows/include/sqlite3.h"
           fi
       - name: 校验 DuckDB 静态库（缺失则重新解压）
         working-directory: upstream
@@ -90,6 +100,7 @@ jobs:
         env:
           GOPROXY: https://goproxy.cn,direct
           NODE_OPTIONS: --max-old-space-size=4096
+          CGO_CFLAGS: -IC:/vcpkg/installed/x64-windows/include
         run: |
           if [ "${{ matrix.target }}" = "macos" ]; then
             bash desktop/package-macos.sh "${VERSION}"
