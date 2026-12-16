@@ -1,0 +1,197 @@
+# release.yml — 发布工作流（T-REL-01/03，REQ-15）
+# 触发：推送 v* 标签。产物：macOS dmg、Windows NSIS、ARM64 盒子镜像、Lite 单二进制 tarball、
+# SBOM、校验和、变更日志（含需求/任务号）。全部发布到私有 Release，Gitee 由 mirror workflow 同步。
+name: release
+permissions:
+  contents: write
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '发布版本（如 v0.1.0）'
+        required: true
+
+env:
+  VERSION: ${{ github.event.inputs.version || github.ref_name }}
+
+jobs:
+  build-lite:
+    name: Lite 单二进制（macOS/Linux/Windows）
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, goos: darwin, goarch: arm64 }
+          - { os: macos-latest, goos: darwin, goarch: amd64 }
+          - { os: windows-latest, goos: windows, goarch: amd64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: upstream/go.mod
+      - name: Windows 准备 sqlite3 头文件
+        if: matrix.goos == 'windows'
+        shell: bash
+        run: |
+          cd upstream
+          go mod download github.com/mattn/go-sqlite3
+          GMC=$(go env GOMODCACHE)
+          SRC=$(ls -d "$GMC"/github.com/mattn/go-sqlite3@*/ | head -1)
+          mkdir -p "$RUNNER_TEMP/sqlite-include"
+          cp "$SRC/sqlite3-binding.h" "$RUNNER_TEMP/sqlite-include/sqlite3.h"
+          INC=$(cygpath -w "$RUNNER_TEMP/sqlite-include")
+          echo "CGO_CFLAGS=-I$INC" >> "$GITHUB_ENV"
+          ls "$RUNNER_TEMP/sqlite-include"
+      - name: 构建 Lite
+        working-directory: upstream
+        shell: bash
+        env:
+          GOPROXY: https://goproxy.cn,direct
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          make build-lite
+          ./scripts/package-lite.sh "${VERSION}"
+      - name: 上传产物与校验和
+        uses: actions/upload-artifact@v4
+        with:
+          name: lite-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: upstream/dist/*
+
+  build-desktop:
+    name: 桌面安装包（macOS dmg / Windows NSIS）
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: macos }
+          - { os: windows-latest, target: windows }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: upstream/go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安装 wails 与 NSIS
+        shell: bash
+        run: |
+          go install github.com/wailsapp/wails/v2/cmd/wails@latest
+          if [ "${{ matrix.target }}" = "windows" ]; then
+            choco install nsis -y --no-progress
+            cd upstream
+            go mod download github.com/mattn/go-sqlite3
+            GMC=$(go env GOMODCACHE)
+            SRC=$(ls -d "$GMC"/github.com/mattn/go-sqlite3@*/ | head -1)
+            mkdir -p "$RUNNER_TEMP/sqlite-include"
+            cp "$SRC/sqlite3-binding.h" "$RUNNER_TEMP/sqlite-include/sqlite3.h"
+            INC=$(cygpath -w "$RUNNER_TEMP/sqlite-include")
+            echo "CGO_CFLAGS=-I$INC" >> "$GITHUB_ENV"
+            cd ..
+          fi
+      - name: 校验 DuckDB 静态库（缺失则重新解压）
+        working-directory: upstream
+        shell: bash
+        run: |
+          for lib in darwin-arm64 darwin-amd64 windows-amd64; do
+            dir="$(go env GOMODCACHE)/github.com/duckdb/duckdb-go-bindings/lib/${lib}@v0.10502.0"
+            if [ ! -f "$dir/libduckdb_static.a" ]; then
+              echo "libduckdb_static.a missing in $dir, re-extracting..."
+              chmod -R u+w "$dir" 2>/dev/null || true
+              rm -rf "$dir"
+              go mod download "github.com/duckdb/duckdb-go-bindings/lib/${lib}"
+            fi
+            test -f "$dir/libduckdb_static.a" && echo "$lib OK"
+          done
+      - name: 构建桌面安装包
+        working-directory: upstream
+        shell: bash
+        env:
+          GOPROXY: https://goproxy.cn,direct
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          if [ "${{ matrix.target }}" = "macos" ]; then
+            bash desktop/package-macos.sh "${VERSION}"
+          else
+            cd cmd/desktop
+            wails build -m -platform windows/amd64 -o LingGenAI -nocolour
+            {
+              echo "wails build exit=$?"
+              ls -la build/bin/ || true
+            } > build-diagnostics.txt
+            cd ../..
+            "/c/Program Files (x86)/NSIS/makensis.exe" -DVERSION=${VERSION} desktop/package-windows.nsi
+          fi
+      - name: 写入诊断 commit comment（调试用）
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh api repos/${{ github.repository }}/commits/${{ github.sha }}/comments \
+            -f body="wails build exit=$?; diagnostics: $(cat cmd/desktop/build-diagnostics.txt 2>/dev/null || echo 'no diagnostics')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-${{ matrix.target }}
+          path: |
+            upstream/dist/macos/*.dmg
+            upstream/dist/*.exe
+            upstream/cmd/desktop/build-diagnostics.txt
+
+  sbom-and-license:
+    name: SBOM 与许可证检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anchore/sbom-action@v0
+        with:
+          path: upstream
+          output-file: build/sbom.cdx.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 许可证阻断检查
+        run: node scripts/license-check.mjs --sbom build/sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: build/sbom.cdx.json
+
+  publish:
+    name: 私有 Release 发布（产物+SBOM+校验和+变更日志）
+    needs: [build-lite, build-desktop, sbom-and-license]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: 生成校验和
+        run: |
+          find dist -type f \( -name '*.tar.gz' -o -name '*.dmg' -o -name '*.exe' \) \
+            -exec shasum -a 256 {} + > dist/SHA256SUMS.txt
+      - name: 变更日志（含需求/任务号）
+        run: |
+          git log --oneline --no-decorate -50 > dist/CHANGELOG.txt
+      - name: 追加构建诊断到发布说明
+        run: |
+          echo "" >> dist/CHANGELOG.txt
+          echo "## 构建诊断" >> dist/CHANGELOG.txt
+          find dist -name 'build-diagnostics.txt' -exec sh -c 'echo "=== {} ===" >> dist/CHANGELOG.txt; cat "{}" >> dist/CHANGELOG.txt' \;
+      - name: 创建私有 Release 并上传
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${VERSION}" \
+            --title "LingGenAI-enterprise-kb ${VERSION}" \
+            --notes-file dist/CHANGELOG.txt \
+            dist/SHA256SUMS.txt \
+            $(find dist -type f \( -name '*.tar.gz' -o -name '*.dmg' -o -name '*.exe' -o -name '*.cdx.json' \))

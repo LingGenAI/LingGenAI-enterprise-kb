@@ -36,15 +36,21 @@ jobs:
         if: matrix.goos == 'windows'
         shell: bash
         run: |
-          "$VCPKG_INSTALLATION_ROOT/vcpkg.exe" install sqlite3:x64-windows --quiet 2>&1 | tail -3
-          test -f "$VCPKG_INSTALLATION_ROOT/installed/x64-windows/include/sqlite3.h"
+          cd upstream
+          go mod download github.com/mattn/go-sqlite3
+          GMC=$(go env GOMODCACHE)
+          SRC=$(ls -d "$GMC"/github.com/mattn/go-sqlite3@*/ | head -1)
+          mkdir -p "$RUNNER_TEMP/sqlite-include"
+          cp "$SRC/sqlite3-binding.h" "$RUNNER_TEMP/sqlite-include/sqlite3.h"
+          INC=$(cygpath -w "$RUNNER_TEMP/sqlite-include")
+          echo "CGO_CFLAGS=-I$INC" >> "$GITHUB_ENV"
+          ls "$RUNNER_TEMP/sqlite-include"
       - name: 构建 Lite
         working-directory: upstream
         shell: bash
         env:
           GOPROXY: https://goproxy.cn,direct
           NODE_OPTIONS: --max-old-space-size=4096
-          CGO_CFLAGS: -IC:/vcpkg/installed/x64-windows/include
         run: |
           make build-lite
           ./scripts/package-lite.sh "${VERSION}"
@@ -77,8 +83,15 @@ jobs:
           go install github.com/wailsapp/wails/v2/cmd/wails@latest
           if [ "${{ matrix.target }}" = "windows" ]; then
             choco install nsis -y --no-progress
-            "$VCPKG_INSTALLATION_ROOT/vcpkg.exe" install sqlite3:x64-windows --quiet 2>&1 | tail -3
-            test -f "$VCPKG_INSTALLATION_ROOT/installed/x64-windows/include/sqlite3.h"
+            cd upstream
+            go mod download github.com/mattn/go-sqlite3
+            GMC=$(go env GOMODCACHE)
+            SRC=$(ls -d "$GMC"/github.com/mattn/go-sqlite3@*/ | head -1)
+            mkdir -p "$RUNNER_TEMP/sqlite-include"
+            cp "$SRC/sqlite3-binding.h" "$RUNNER_TEMP/sqlite-include/sqlite3.h"
+            INC=$(cygpath -w "$RUNNER_TEMP/sqlite-include")
+            echo "CGO_CFLAGS=-I$INC" >> "$GITHUB_ENV"
+            cd ..
           fi
       - name: 校验 DuckDB 静态库（缺失则重新解压）
         working-directory: upstream
@@ -100,7 +113,6 @@ jobs:
         env:
           GOPROXY: https://goproxy.cn,direct
           NODE_OPTIONS: --max-old-space-size=4096
-          CGO_CFLAGS: -IC:/vcpkg/installed/x64-windows/include
         run: |
           if [ "${{ matrix.target }}" = "macos" ]; then
             bash desktop/package-macos.sh "${VERSION}"
