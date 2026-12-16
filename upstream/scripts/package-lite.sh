@@ -88,7 +88,7 @@ fi
 # ── Step 4: Create tarball ──
 echo ">> Creating tarball..."
 (cd dist && tar czf "${ARCHIVE}.tar.gz" "${ARCHIVE}")
-(cd dist && shasum -a 256 "${ARCHIVE}.tar.gz" > "${ARCHIVE}.tar.gz.sha256")
+(cd dist && { if command -v sha256sum >/dev/null 2>&1; then sha256sum "${ARCHIVE}.tar.gz"; else shasum -a 256 "${ARCHIVE}.tar.gz"; fi; } > "${ARCHIVE}.tar.gz.sha256")
 
 echo ""
 echo "=== Done ==="

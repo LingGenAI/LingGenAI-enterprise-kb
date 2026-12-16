@@ -22,8 +22,8 @@ UninstPage instfiles
 
 Section "Install"
   SetOutPath "$INSTDIR"
-  File /oname=${APP_EXE} "cmd\desktop\build\bin\LingGenAI"
-  File "config\.env.lite.example"
+  File /oname=${APP_EXE} "..\cmd\desktop\build\bin\LingGenAI"
+  File "..\.env.lite.example"
   CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
   CreateShortCut "$SMPROGRAMS\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${BUNDLE_ID}" "DisplayName" "${APP_NAME}"
