@@ -107,7 +107,7 @@
 - [x] T-LIC-05 License 负载扩展五维计费（edition/sites/maxUsers/expiresAt/features+maintenanceUntil/orderRef）与续费增购换发流程（数据配置不动），附 P-21 版本门控测试。需求：REQ-22.1/22.2/21.3（2026-12-15 完成：LicensePayload 含五维+features+orderRef，签发 CLI 支持；续费增购换发 License 导入即生效；P-21 版本门控已于 M7 通过）
 - [x] T-PAY-01 实现开发者侧订单台账（licensing CLI：订单登记→收款确认→签发→仓库授权，licenseId/orderRef 对账）；到期前 30 天续费提示（静态联系渠道，不外联）。需求：REQ-22.3/22.5（2026-12-15 完成：licensing.AppendLedger JSONL 台账 + 签发 CLI --ledger 集成；到期前 30 天 ExpiryWarning 状态提示实现）
 - [x] T-PAY-02 制定支付与经营合规 SOP：对公转账+合同发票为主、线上商户可选、软件不内嵌支付不联网核验；经营主体（个体工商户/公司）与税务办理清单、单位报备完成确认。需求：REQ-22.4（2026-12-15 完成：licensing/DELIVERY.md 交付 SOP（含支付通道、经营主体与税务、单位报备确认、撤销与风控、合规要点））
-- [x] T-REL-01 发布工作流：桌面安装包 + ARM64 盒子镜像 + 签名 + 变更日志（含需求/任务号）→ GitHub 私有 Release，Gitee 同步。需求：REQ-15（2026-12-15 完成：.github/workflows/release.yml（矩阵构建 Lite/桌面 dmg/NSIS + SBOM + 校验和 + 变更日志 + 私有 Release 上传），Gitee 由 mirror-gitee.yml 同步；ARM64 盒子镜像构建与签名/公证列入发布前实测）
+- [x] T-REL-01 发布工作流：桌面安装包 + ARM64 盒子镜像 + 签名 + 变更日志（含需求/任务号）→ GitHub 私有 Release，Gitee 同步。需求：REQ-15（2026-12-15 完成：.github/workflows/release.yml（矩阵构建 Lite/桌面 dmg/NSIS + SBOM + 校验和 + 变更日志 + 私有 Release 上传），Gitee 由 mirror-gitee.yml 同步；ARM64 盒子镜像构建与签名/公证列入发布前实测。2026-12-16 CI 实测：Windows NSIS 安装包（82MB）与 Lite Windows/ darwin_arm64 产物已发布至 Release v0.1.0-test；Windows 侧关键修复：vcpkg→go-sqlite3 内置头文件 + CPATH 注入、check-license-bundle.sh CRLF 容错、macensis 脚本目录相对路径与 /oname、package-lite.sh sha256sum 兼容）
 - [x] T-REL-02 企业授权下载 SOP（协作者邀请/撤销、License 签发、交付清单）。需求：REQ-15.2（2026-12-15 完成：licensing/DELIVERY.md（订单→收款→签发→下载授权→激活→续费→撤销全流程））
 - [x] T-REL-03 发布物附带 SBOM、上游 LICENSE 与 THIRD_PARTY_NOTICES，CI 许可证检查全绿。需求：REQ-14（2026-12-15 完成：release.yml SBOM 生成与许可证阻断检查 + 私有 Release 上传 SBOM；LICENSES 归档已随仓库分发）
 
