@@ -11,7 +11,8 @@ import { readdirSync, readFileSync, writeFileSync, statSync, existsSync } from '
 import { join, relative, extname } from 'node:path';
 
 const REPLACEMENTS = [
-  { from: /\bWeKnora\b/g, to: 'LingGenAI' },
+  // weknora:// 是后端 durable URI 协议标识，不随品牌改名
+  { from: /\bWeKnora\b(?!:\/\/)/g, to: 'LingGenAI' },
   { from: /\bWEKNORA\b/g, to: 'LINGGENAI' },
   // 派生命名（前端自洽重命名：函数/接口/i18n key 等，字符串值不受影响）
   { from: /WeKnora(?=[A-Z_])/g, to: 'LingGenAI' },

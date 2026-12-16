@@ -1965,14 +1965,14 @@ html[theme-mode="dark"] {
   width: 420px;
   max-width: 92vw;
   background: #fff;
-  border-radius: 12px;
+  border-radius: var(--app-radius-xl);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
   padding: 20px 24px;
   z-index: 1000;
 }
 .box-panel-desc {
   color: #666;
-  font-size: 13px;
+  font-size: var(--app-text-md);
   margin: 8px 0 14px;
 }
 .box-panel-actions {

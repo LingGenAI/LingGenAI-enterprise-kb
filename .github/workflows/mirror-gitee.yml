@@ -18,5 +18,9 @@ jobs:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
           GITEE_OWNER: ${{ secrets.GITEE_OWNER }}
         run: |
+          if [ -z "${GITEE_TOKEN}" ] || [ -z "${GITEE_OWNER}" ]; then
+            echo "skip: GITEE_TOKEN / GITEE_OWNER 未配置，跳过 Gitee 镜像同步"
+            exit 0
+          fi
           git remote add gitee "https://${GITEE_OWNER}:${GITEE_TOKEN}@gitee.com/${GITEE_OWNER}/LingGenAI-enterprise-kb.git"
           git push gitee main --force

@@ -12,7 +12,7 @@ const DOC_ID = '00000001-0000-4000-8000-000000000001'
 
 test('parseLingGenAIEntityURI accepts only whole durable URIs', () => {
   assert.deepEqual(parseLingGenAIEntityURI(`weknora://kb/${KB_ID}`), { kind: 'kb', id: KB_ID })
-  assert.deepEqual(parseLingGenAIEntityURI(`LingGenAI://DOC/${DOC_ID}`), { kind: 'doc', id: DOC_ID })
+  assert.deepEqual(parseLingGenAIEntityURI(`weknora://DOC/${DOC_ID}`), { kind: 'doc', id: DOC_ID })
   assert.equal(parseLingGenAIEntityURI('weknora://kb/'), null)
   assert.equal(parseLingGenAIEntityURI('weknora://user/1'), null)
   assert.equal(parseLingGenAIEntityURI(`see weknora://kb/${KB_ID}`), null)

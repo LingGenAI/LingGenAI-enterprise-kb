@@ -26,8 +26,8 @@ if [ $status -eq 0 ]; then
   exit 0
 fi
 
-# 收集失败测试名（--- FAIL: TestXxx 与 --- FAIL: TestXxx/Sub）
-mapfile -t failed < <(grep -oE '^--- FAIL: [A-Za-z0-9_]+' "$LOG" | awk '{print $3}' | sort -u)
+# 收集失败测试名（--- FAIL: TestXxx 与缩进的子测试；-a 避免日志含 NUL 时被当二进制而漏解析）
+mapfile -t failed < <(grep -a -oE '^[[:space:]]*--- FAIL: [A-Za-z0-9_]+' "$LOG" | awk '{print $NF}' | sort -u)
 
 unexpected=0
 for name in "${failed[@]:-}"; do
@@ -46,7 +46,9 @@ for name in "${failed[@]:-}"; do
 done
 
 if [ ${#failed[@]} -eq 0 ]; then
-  # 有失败但无法解析名称（编译失败等），按失败处理
+  # 有失败但无法解析测试名（编译失败、panic、子进程崩溃等），打印关键片段
+  echo "go test 失败但未解析出 --- FAIL 行，以下为诊断输出："
+  grep -a -E '^(FAIL|---)|panic:|\[build failed\]|setup failed' "$LOG" | head -40
   tail -20 "$LOG"
   exit 1
 fi
@@ -57,5 +59,5 @@ if [ $unexpected -eq 0 ]; then
   exit 0
 fi
 
-grep -B 3 -A 12 '^--- FAIL' "$LOG" | head -60
+grep -a -B 3 -A 12 -- '--- FAIL' "$LOG" | head -80
 exit 1

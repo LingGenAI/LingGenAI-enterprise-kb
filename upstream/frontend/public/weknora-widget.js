@@ -698,6 +698,8 @@
   };
 
   global.LingGenAI = api;
+  // 兼容上游 SDK 契约：既有嵌入页面仍按 window.WeKnora 调用
+  if (!global.WeKnora) global.WeKnora = api;
 
   var legacyScript = document.currentScript;
   if (legacyScript) {

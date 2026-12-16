@@ -11,7 +11,7 @@
 !define BUNDLE_ID "com.linggenai.enterprisekb"
 
 Name "${APP_NAME}"
-OutFile "dist\\LingGenAI-${VERSION}-windows-setup.exe"
+OutFile "..\\dist\\LingGenAI-${VERSION}-windows-setup.exe"
 InstallDir "$PROGRAMFILES64\${APP_NAME}"
 RequestExecutionLevel admin
 

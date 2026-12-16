@@ -130,7 +130,9 @@ jobs:
               ls -la build/bin/ || true
             } > build-diagnostics.txt
             cd ../..
+            mkdir -p dist
             "/c/Program Files (x86)/NSIS/makensis.exe" -DVERSION=${VERSION} desktop/package-windows.nsi
+            ls -la dist/
           fi
       - name: 写入诊断 commit comment（调试用）
         if: always()

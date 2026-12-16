@@ -20,7 +20,15 @@ export function fixture(
   t: TestContext,
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = { getItem: () => null, setItem() {}, removeItem() {} },
 ) {
-  t.mock.timers.enable({ apis: ['setTimeout'] })
+  // Node 22 的 MockTimers 仍是实验特性，enable() 会同步把 ExperimentalWarning
+  // 打到 console.error；测试里 mock 了 console.error 时会把它误记成组件报错。
+  const emitWarning = process.emitWarning
+  process.emitWarning = (() => {}) as typeof process.emitWarning
+  try {
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+  } finally {
+    process.emitWarning = emitWarning
+  }
   const window = Object.assign(new EventTarget(), { innerHeight: 900, innerWidth: 1200, setTimeout, clearTimeout })
   const globals = {
     window, CustomEvent, setTimeout, clearTimeout, setInterval, clearInterval,

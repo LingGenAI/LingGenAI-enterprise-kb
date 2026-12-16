@@ -44,6 +44,7 @@ export const DOMAIN_BY_NAMESPACE: Readonly<Record<string, LocaleDomain>> = {
   file: 'common',
   mermaid: 'common',
   tools: 'common',
+  lgk: 'common',
 
   // authentication, workspace membership & user identity
   auth: 'auth',
