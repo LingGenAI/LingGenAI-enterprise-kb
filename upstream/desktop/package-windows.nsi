@@ -22,7 +22,7 @@ UninstPage instfiles
 
 Section "Install"
   SetOutPath "$INSTDIR"
-  File "..\cmd\desktop\build\bin\${APP_EXE}"
+  File "cmd\desktop\build\bin\${APP_EXE}"
   File "config\.env.lite.example"
   CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
   CreateShortCut "$SMPROGRAMS\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"

@@ -43,7 +43,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/sqlite-include"
           cp "$SRC/sqlite3-binding.h" "$RUNNER_TEMP/sqlite-include/sqlite3.h"
           INC=$(cygpath -w "$RUNNER_TEMP/sqlite-include")
-          echo "CGO_CFLAGS=-I$INC" >> "$GITHUB_ENV"
+          echo "CPATH=$INC" >> "$GITHUB_ENV"
           ls "$RUNNER_TEMP/sqlite-include"
       - name: 构建 Lite
         working-directory: upstream
@@ -133,7 +133,7 @@ jobs:
         shell: bash
         run: |
           gh api repos/${{ github.repository }}/commits/${{ github.sha }}/comments \
-            -f body="wails build exit=$?; diagnostics: $(cat cmd/desktop/build-diagnostics.txt 2>/dev/null || echo 'no diagnostics')"
+            -f body="wails build exit=$?; diagnostics: $(cat upstream/cmd/desktop/build-diagnostics.txt 2>/dev/null || echo 'no diagnostics')"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -190,8 +190,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${VERSION}" \
-            --title "LingGenAI-enterprise-kb ${VERSION}" \
-            --notes-file dist/CHANGELOG.txt \
-            dist/SHA256SUMS.txt \
-            $(find dist -type f \( -name '*.tar.gz' -o -name '*.dmg' -o -name '*.exe' -o -name '*.cdx.json' \))
+          FILES="dist/SHA256SUMS.txt $(find dist -type f \( -name '*.tar.gz' -o -name '*.dmg' -o -name '*.exe' -o -name '*.cdx.json' \))"
+          if gh release view "${VERSION}" >/dev/null 2>&1; then
+            gh release upload "${VERSION}" $FILES --clobber
+          else
+            gh release create "${VERSION}" \
+              --title "LingGenAI-enterprise-kb ${VERSION}" \
+              --notes-file dist/CHANGELOG.txt $FILES
+          fi
