@@ -1,0 +1,10 @@
+{"id":"qa-001","type":"fact","question":"ZBK-9000 的额定工作压力是多少？","expected_answer":"1.6MPa","expected_sources":["documents/process-manual.md#第一章"],"tags":["fact","model-number"]}
+{"id":"qa-002","type":"fact","question":"设备型号 ZBK 9000 的最大加工直径是多少？","expected_answer":"500mm","expected_sources":["documents/process-manual.md#第一章"],"tags":["fact","model-number-alias"]}
+{"id":"qa-003","type":"table","question":"2025 年 Q4 的一次合格率是多少？","expected_answer":"98.5%","expected_sources":["documents/quality-report.md#2025 年各季度一次合格率统计"],"tags":["table"]}
+{"id":"qa-004","type":"cross-doc","question":"工艺手册与采购协议对一次合格率的要求是否一致？","expected_answer":"一致，均要求不低于 98.5%","expected_sources":["documents/process-manual.md","documents/purchase-contract.md"],"tags":["cross-doc"]}
+{"id":"qa-005","type":"fact","question":"设备的质保期是多久？","expected_answer":"验收合格之日起 24 个月","expected_sources":["documents/purchase-contract.md#第三条"],"tags":["fact","contract"]}
+{"id":"qa-006","type":"fact","question":"一级保养的周期是多少小时？","expected_answer":"每 500 小时一次","expected_sources":["documents/process-manual.md#第三章"],"tags":["fact"]}
+{"id":"qa-007","type":"fact","question":"主轴异响的可能原因是什么？","expected_answer":"轴承磨损","expected_sources":["documents/process-manual.md#第四章"],"tags":["fact"]}
+{"id":"qa-008","type":"fact","question":"zbk9000 的主轴转速范围是多少？","expected_answer":"50-8000rpm","expected_sources":["documents/process-manual.md#第一章"],"tags":["model-number-normalized"]}
+{"id":"qa-009","type":"table","question":"2025 年一次合格率最高的季度是哪个？","expected_answer":"Q4（98.5%）","expected_sources":["documents/quality-report.md"],"tags":["table"]}
+{"id":"qa-010","type":"fact","question":"尺寸超差在质量问题中的占比是多少？","expected_answer":"42%","expected_sources":["documents/quality-report.md#主要质量问题分类"],"tags":["fact"]}

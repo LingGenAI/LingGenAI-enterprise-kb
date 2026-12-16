@@ -1,0 +1,5 @@
+source: https://github.com/Tencent/WeKnora
+commit: d167127197930233527b55cdfe77db3544a826d8
+commit_date: 2026-12-13T07:59:30-06:00
+fetch: gh-proxy git sparse (filter=blob:none), LICENSE/go.mod 抽样与官方 API 一致
+archived_at: 2026-12-14T00:48:07Z

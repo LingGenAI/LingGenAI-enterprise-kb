@@ -1,0 +1,48 @@
+# docker-compose.arm64.override.yml — ENT 算力盒子部署覆盖（T-MODEL-04，REQ-17.1）
+# 用法：docker compose -f docker-compose.yml -f deploy/docker-compose.arm64.override.yml up -d
+# 适用：DGX Spark（GB10，ARM64 Grace-Blackwell）、麒麟 ARM64 Linux。
+# 镜像 digest 在发布时冻结（禁止 floating tag 导致不可复现部署）。
+services:
+  app:
+    platform: linux/arm64
+    # image: ghcr.io/zhoujiarong139/linggenai-ent@sha256:<release-digest>
+    environment:
+      - LGK_EDITION=ent
+      - LGK_MODEL_RUNTIME=ollama
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - LGK_CHAT_BASE_URL=http://ollama:11434/v1
+      - LGK_EMBED_BASE_URL=http://ollama:11434/v1
+      - LGK_RERANK_BASE_URL=http://ollama:11434/v1
+    volumes:
+      - ent-data:/app/data
+    deploy:
+      resources:
+        limits:
+          memory: 96g # GB10 128GB 统一内存，给系统与模型留余量
+        reservations:
+          memory: 32g
+
+  ollama:
+    image: ollama/ollama:latest # 发布时固定 digest
+    platform: linux/arm64
+    container_name: linggenai-ollama
+    volumes:
+      - ollama-models:/root/.ollama
+    environment:
+      - OLLAMA_KEEP_ALIVE=30m
+      - OLLAMA_NUM_PARALLEL=2 # 128GB 统一内存下对话+嵌入+重排并行
+      - OLLAMA_MAX_LOADED_MODELS=3
+    deploy:
+      resources:
+        reservations:
+          memory: 64g
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  ent-data:
+  ollama-models:

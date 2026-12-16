@@ -1,0 +1,62 @@
+# CI 模板（T-CORE-03/04、T-BRAND-03）：建仓后复制为 .github/workflows/ci.yml
+# 布局约定：仓库根含 upstream/（WeKnora 工作树）、scripts/（自研工具链）、build/
+name: ci
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  go-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: upstream/go.mod
+      - name: go test（含 rapid 属性测试 + 上游基线已知失败豁免）
+        run: bash scripts/go-test.sh
+
+  frontend-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 前端依赖与测试
+        working-directory: upstream/frontend
+        run: |
+          npm ci
+          npm test
+
+  brand-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: UI 文案品牌扫描（命中即失败）
+        run: node scripts/brand-scan.mjs upstream/frontend/src
+      - name: 工具链自测
+        run: node --test scripts/*.test.mjs
+
+  license-sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 生成 SBOM（CycloneDX）
+        uses: anchore/sbom-action@v0
+        with:
+          path: upstream
+          output-file: build/sbom.cdx.json
+      - name: 许可证阻断检查
+        run: node scripts/license-check.mjs --sbom build/sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: build/sbom.cdx.json

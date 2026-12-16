@@ -1,0 +1,5 @@
+# 品牌扫描内容级豁免清单（每行一个子串，命中行豁免）
+# 仅允许登记"已人工复核的内部标识"（函数名/类名/存储 key 等），禁止豁免用户可见文案。
+WEKNORA_
+BUILTIN_WEKNORA_ASSISTANT_ID
+https://github.com/Tencent/WeKnora

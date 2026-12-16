@@ -1,0 +1,52 @@
+# lgk_models.yaml — enterprise-platform 预置模型模板（T-PLAT-01，REQ-10.1）
+# 用途：复用企业智能体平台的 OpenAI 兼容端点，一次配置派生对话/嵌入/重排。
+# 用法：
+#   1. 将本文件内容合并/复制为 config/builtin_models.yaml（或 BUILTIN_MODELS_CONFIG 指向本文件）。
+#   2. 在 .env 配置企业平台端点与密钥（OpenAI 兼容协议，provider: generic）。
+#   3. 重启服务，模型自动注册为内置模型（is_builtin=true）。
+#
+# 变量约定（按用途可分别覆盖，全部指向同一端点时即"一次配置"）：
+#   LGK_CHAT_BASE_URL / LGK_CHAT_API_KEY / LGK_CHAT_MODEL
+#   LGK_EMBED_BASE_URL / LGK_EMBED_API_KEY / LGK_EMBED_MODEL / LGK_EMBED_DIM
+#   LGK_RERANK_BASE_URL / LGK_RERANK_API_KEY / LGK_RERANK_MODEL
+#
+# 与本地模型互备：ENT 默认本地 Ollama（见 lgk_models.local.yaml 示例），
+# 企业平台端点不可达时可切换（T-PLAT-05 降级策略）。
+
+builtin_models:
+  # 对话模型（OpenAI 兼容 /chat/completions）
+  - id: builtin-lgk-chat
+    type: KnowledgeQA
+    source: remote
+    is_default: false
+    name: ${LGK_CHAT_MODEL}
+    parameters:
+      base_url: ${LGK_CHAT_BASE_URL}
+      api_key: ${LGK_CHAT_API_KEY}
+      provider: generic
+      context_window: 131072
+
+  # 嵌入模型（OpenAI 兼容 /embeddings，维度必须与模型一致）
+  - id: builtin-lgk-embedding
+    type: Embedding
+    source: remote
+    is_default: false
+    name: ${LGK_EMBED_MODEL}
+    parameters:
+      base_url: ${LGK_EMBED_BASE_URL}
+      api_key: ${LGK_EMBED_API_KEY}
+      provider: generic
+      embedding_parameters:
+        dimension: 1024
+        truncate_prompt_tokens: 0
+
+  # 重排模型（OpenAI 兼容 /rerank）
+  - id: builtin-lgk-rerank
+    type: Rerank
+    source: remote
+    is_default: false
+    name: ${LGK_RERANK_MODEL}
+    parameters:
+      base_url: ${LGK_RERANK_BASE_URL}
+      api_key: ${LGK_RERANK_API_KEY}
+      provider: generic

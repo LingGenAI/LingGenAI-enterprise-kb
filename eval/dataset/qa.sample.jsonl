@@ -1,0 +1,3 @@
+{"id":"qa-sample-001","type":"fact","question":"示例：XX 型号设备的额定工作压力是多少？","expected_answer":"示例答案（占位，需替换为真实文档内容）","expected_sources":["documents/sample-process-doc.pdf#page=3"],"tags":["sample"]}
+{"id":"qa-sample-002","type":"cross-doc","question":"示例：A 工艺与 B 工艺在温度控制要求上有何差异？","expected_answer":"示例答案（占位）","expected_sources":["documents/sample-a.pdf","documents/sample-b.pdf"],"tags":["sample"]}
+{"id":"qa-sample-003","type":"table","question":"示例：2025 年各季度产品一次合格率分别是多少？","expected_answer":"示例答案（占位）","expected_sources":["documents/sample-quality.xlsx#sheet=Q1-Q4"],"tags":["sample"]}

@@ -1,0 +1,6 @@
+HIT stores/settingsStorage.test.mjs:4: const SETTINGS_STORAGE_KEY = "WeKnora_settings";
+HIT views/chat/components/ToolApprovalCard.description.test.mjs:17: isOperation: { value: serviceName === 'WeKnora' },
+HIT views/chat/components/ToolApprovalCard.description.test.mjs:67: test('a WeKnora operation asks with its summary and target, and counts move out of labels', () => {
+HIT views/chat/components/ToolApprovalCard.description.test.mjs:75: const { descriptionParts, question } = evaluate(description, 'WeKnora')
+HIT views/chat/components/ToolApprovalCard.description.test.mjs:91: const { descriptionParts, question } = evaluate('Update MCP service\nThis drops existing tools.', 'WeKnora')
+brand-scan: 1094 个文件，5 处命中（report-only）

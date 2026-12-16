@@ -1,0 +1,21 @@
+# weknora-ent.service — ENT 算力盒子 systemd unit（T-MODEL-04）
+# 安装：sudo cp deploy/weknora-ent.service /etc/systemd/system/
+#      sudo systemctl daemon-reload && sudo systemctl enable --now weknora-ent
+[Unit]
+Description=LingGenAI Enterprise KB (ENT, ARM64 compute box)
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/linggenai
+Environment=LGK_EDITION=ent
+Environment=OLLAMA_BASE_URL=http://127.0.0.1:11434
+ExecStartPre=/usr/bin/bash /opt/linggenai/deploy/preflight.sh
+ExecStart=/usr/bin/docker compose -f docker-compose.yml -f deploy/docker-compose.arm64.override.yml up -d
+ExecStop=/usr/bin/docker compose -f docker-compose.yml -f deploy/docker-compose.arm64.override.yml down
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

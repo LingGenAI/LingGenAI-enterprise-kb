@@ -1,0 +1,39 @@
+# lgk_models.local.yaml — 本地推荐模型清单（T-MODEL-02，REQ-17.2）
+# 用于模型向导：按设备内存自动推荐档位（DGX Spark 128GB 选 32B 档，普通 PC 选 7B/8B 档）。
+# Ollama 模型名与 Embedding 维度绑定（维度不一致必须走重建索引向导）。
+catalog:
+  # 对话模型
+  - name: qwen2.5:32b
+    purpose: chat
+    min_ram_gb: 32
+    size_hint_gb: 20
+    note: "DGX Spark/大内存推荐，中文工艺文档问答质量最佳"
+  - name: qwen2.5:14b
+    purpose: chat
+    min_ram_gb: 16
+    size_hint_gb: 10
+    note: "16GB 以上通用推荐"
+  - name: qwen2.5:7b
+    purpose: chat
+    min_ram_gb: 8
+    size_hint_gb: 5
+    note: "普通办公 PC（CPU/入门 GPU）可用，速度较慢"
+  # 嵌入模型（bge-m3 中英双语长文本，1024 维）
+  - name: bge-m3
+    purpose: embedding
+    dimension: 1024
+    min_ram_gb: 4
+    size_hint_gb: 2.3
+    note: "Embedding 统一模型，维度 1024，禁止与其他维度索引混用"
+  # 重排模型
+  - name: bge-reranker-v2-m3
+    purpose: rerank
+    min_ram_gb: 4
+    size_hint_gb: 1.2
+    note: "混合检索重排，提升术语/型号命中精度"
+  # 分析模型（经营分析 Text2SQL，可与对话共用，单独路由便于资源隔离）
+  - name: qwen2.5:14b
+    purpose: analysis
+    min_ram_gb: 16
+    size_hint_gb: 10
+    note: "经营分析/订单统计语义解析，建议 14B 以上保证 SQL 口径准确"

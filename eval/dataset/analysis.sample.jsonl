@@ -1,0 +1,2 @@
+{"id":"bi-sample-001","type":"order-stats","question":"示例：上季度各区域订单额及同比增长率","dataset":"orders","expected_sql_concept":"SELECT region, SUM(order_amount), YoY FROM orders WHERE quarter=... GROUP BY region","expected_metrics":["order_amount"],"tags":["sample"]}
+{"id":"bi-sample-002","type":"opportunity","question":"示例：哪些客户近 90 天沟通频繁但下单金额明显下降？","dataset":"orders+communications","expected_metrics":["order_amount","comm_frequency"],"expected_evidence":"邮件/CRM 沟通记录引用","tags":["sample"]}
