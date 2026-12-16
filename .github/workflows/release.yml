@@ -68,7 +68,7 @@ jobs:
         run: |
           go install github.com/wailsapp/wails/v2/cmd/wails@latest
           if [ "${{ matrix.target }}" = "windows" ]; then
-            choco install nsis webview2-sdk -y --no-progress
+            choco install nsis -y --no-progress
           fi
       - name: 校验 DuckDB 静态库（缺失则重新解压）
         working-directory: upstream
